@@ -92,11 +92,13 @@ tests/       tests unitaires
 
 | Indicateur | Valeur |
 |---|---|
-| Réponses exactes (juge GEval + statut + faits clés) | 20 / 20 |
+| Réponses exactes (juge GEval + statut + faits clés) | 18 / 20 |
 | Garanties inventées | 0 |
 | Refus justes / faux refus | 2 / 2 · 0 / 18 |
-| Sources exactes · rappel · précision | 78 % · 100 % · 89 % |
+| Sources exactes · rappel · précision | 94 % · 97 % · 100 % |
 | Rappel de la recherche | 100 % |
+
+Exécution complète du 04/12/2026 (`make bench` sur la VM, code final). Écarts : Q7 n'évoque pas le transport (exclu avec l'hébergement), Q16 donne 15 jours à 55 € sans écrire le total de 825 €, Q4 juste mais sans citer CG art. 9. Avant la correction des sources, une exécution donnait 20 / 20 réponses exactes mais 78 % de sources exactes (articles de carence cités en trop).
 
 Fichiers : `results/resultats.csv` (livrable), `results/eval_details.csv`, `results/eval_summary.csv`,
 et leur vue lisible [`results/rapport_evaluation.html`](results/rapport_evaluation.html) (`make report` : taux en cartes, une ligne par question avec réponse obtenue / attendue et pastilles vert / rouge).
@@ -108,7 +110,8 @@ Itérations suivantes, pour corriger les sources en trop (VM, 04/12/2026) :
 |---|---|---|---|---|
 | Carence conditionnée à l'ancienneté + citation stricte | 16 / 20 | 100 % | 0 | Q12 refusée : montants de CG 7.2 utilisés sans la citer (le garde-fou refuse, comme prévu) ; Q2 sans mention du texte applicable ; Q20 « peut être révisée » devenu certain ; Q19 juste mais rejetée par le juge |
 | + réparation de citation, texte applicable, modalité | 17 / 20 | 100 % | 0 | Q1 et Q7 trop courtes (limites omises) ; Q12 refusée sur « 100 % santé » lu comme un taux |
-| + « 100 % santé » traité comme un nom, limites toujours données | Q1, Q7, Q12 rejouées : justes | Q12 cite CG 7.4, 9 et 7.2 | 0 | Réponse attendue de Q12 complétée par CG art. 7.2 (elle en utilise le contenu) ; banc complet à relancer (`make bench`) |
+| + « 100 % santé » traité comme un nom, limites toujours données | Q1, Q7, Q12 rejouées : justes | Q12 cite CG 7.4, 9 et 7.2 | 0 | Réponse attendue de Q12 complétée par CG art. 7.2 (elle en utilise le contenu) |
+| Banc complet, code final | 18 / 20 | 94 % | 0 | Tableau ci-dessus |
 
 Sortie de `make eval` (DeepEval, juge `deepseek-v4-pro`) : une ligne par question, puis les taux.
 Capture d'une exécution intermédiaire (04/12/2026, 11:57 UTC, 17 / 20 réponses exactes), faite
@@ -121,7 +124,7 @@ pendant les itérations sur le prompt et les contrôles ; elle ne correspond pas
 - 20 questions rédigées en même temps que l'assistant : 20 / 20 ne prouve pas la généralisation.
 - Le juge (`deepseek-v4-pro`) et le générateur (`deepseek-flash`) sont de la même famille : biais d'auto-préférence possible, compensé par les métriques déterministes et la relecture des verdicts.
 - Variance d'une exécution à l'autre (modèle à raisonnement, même à température 0) : une question juste peut échouer au passage suivant. Il faudrait plusieurs exécutions et une moyenne.
-- Le tableau principal correspond à l'exécution complète enregistrée ; les dernières corrections n'ont été rejouées que sur les questions en échec.
+- Les CSV de `results/` utilisent `; ` (espace après le séparateur) et un BOM UTF-8 pour être lisibles et s'ouvrir correctement dans Excel ; un lecteur CSV standard doit ignorer l'espace initial (`skipinitialspace`).
 - Un mois sans année (« en septembre ») n'est pas interprété : les deux régimes sont donnés.
 - ~4 s par réponse en raisonnement élevé : trop lent pour le copilote temps réel (voir la note d'architecture).
 - Prototype sur données fictives : appeler une API externe (DeepSeek, OpenRouter) ne serait pas acceptable avec de vraies données de santé.

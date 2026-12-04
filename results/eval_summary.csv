@@ -1,17 +1,17 @@
-metric;value;n
-taux_reponses_exactes;1.000;20
-taux_exactitude_juge;1.000;20
-taux_faits_cles_presents;1.000;13
-taux_sources_exactes;0.778;18
-precision_sources_moyenne;0.889;18
-rappel_sources_moyen;1.000;18
-taux_statut_correct;1.000;20
-taux_refus_justes;1.000;2
-taux_faux_refus;0.000;18
-nombre_garanties_inventees;0;20
-rappel_recherche;1.000;18
-modele_generation;deepseek-flash;
-modele_juge;deepseek-v4-pro;
-modele_embedding;openai/text-embedding-3-small;
-top_k;8;
-horodatage_utc;2026-12-04T11:33:19Z;
+﻿metric; value; n
+taux_reponses_exactes; 0.900; 20
+taux_exactitude_juge; 0.950; 20
+taux_faits_cles_presents; 0.923; 13
+taux_sources_exactes; 0.944; 18
+precision_sources_moyenne; 1.000; 18
+rappel_sources_moyen; 0.972; 18
+taux_statut_correct; 1.000; 20
+taux_refus_justes; 1.000; 2
+taux_faux_refus; 0.000; 18
+nombre_garanties_inventees; 0; 20
+rappel_recherche; 1.000; 18
+modele_generation; deepseek-flash; 
+modele_juge; deepseek-v4-pro; 
+modele_embedding; openai/text-embedding-3-small; 
+top_k; 8; 
+horodatage_utc; 2026-12-04T12:11:17Z; 
