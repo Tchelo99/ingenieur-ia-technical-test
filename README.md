@@ -99,6 +99,12 @@ tests/       tests unitaires
 Fichiers : `results/resultats.csv` (livrable), `results/eval_details.csv`, `results/eval_summary.csv`.
 Analyse des erreurs et des corrections successives : [`results/analyse_erreurs.md`](results/analyse_erreurs.md).
 
+Sortie de `make eval` (DeepEval, juge `deepseek-v4-pro`) : une ligne par question, puis les taux.
+Capture d'une exécution intermédiaire (04/12/2026, 11:57 UTC, 17 / 20 réponses exactes), faite
+pendant les itérations sur le prompt et les contrôles ; elle ne correspond pas au tableau ci-dessus.
+
+![Sortie de make eval : résultat par question puis taux agrégés](docs/img/eval_run.jpg)
+
 ## Limites connues
 
 - 20 questions rédigées en même temps que l'assistant : 20 / 20 ne prouve pas la généralisation.
