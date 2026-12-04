@@ -49,7 +49,7 @@ batch:
 	$(COMPOSE) exec -T api python -m atlas_assistant.cli batch
 
 eval:
-	$(COMPOSE) --profile tools run --rm -T --build eval
+	$(COMPOSE) --profile tools run --rm -T --build eval $(if $(IDS),python -m eval.run_eval --ids $(IDS),)
 
 bench: batch eval
 

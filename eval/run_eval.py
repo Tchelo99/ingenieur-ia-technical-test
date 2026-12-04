@@ -59,8 +59,43 @@ def _measure(metric, test_case) -> tuple[float | None, str]:
         return None, f"erreur juge : {exc}"
 
 
+BOOL_COLUMNS = (
+    "reponse_exacte",
+    "correctness_pass",
+    "faits_cles_ok",
+    "refusal_correct",
+    "invented_guarantee",
+    "sources_exact",
+    "retrieval_hit",
+)
+
+
+def _previous_rows(path) -> dict[str, dict]:
+    """Rows of an earlier eval_details.csv, booleans restored, to keep unchanged questions."""
+    if not path.exists():
+        return {}
+    rows = {}
+    for row in read_dicts(path):
+        for col in BOOL_COLUMNS:
+            if row.get(col) in {"True", "False"}:
+                row[col] = row[col] == "True"
+        rows[row["id"]] = row
+    return rows
+
+
+def _only_ids(argv: list[str]) -> set[str]:
+    """``--ids 16,5``: re-score only these questions, keep the other rows of the last run."""
+    if "--ids" in argv:
+        return {i.strip() for i in argv[argv.index("--ids") + 1].split(",") if i.strip()}
+    return set()
+
+
 def main() -> None:
     s = get_settings()
+    only = _only_ids(sys.argv[1:])
+    previous = _previous_rows(s.results_dir / "eval_details.csv") if only else {}
+    if only and set(previous) != set(_read_csv(s.eval_dir / "questions_evaluation.csv")):
+        sys.exit("--ids needs a complete earlier results/eval_details.csv")
     questions = _read_csv(s.eval_dir / "questions_evaluation.csv")
     expected = _read_csv(s.eval_dir / "reponses_attendues.csv")
     results = _read_csv(s.results_dir / "resultats.csv")
@@ -77,6 +112,9 @@ def main() -> None:
 
     rows: list[dict] = []
     for qid in sorted(questions, key=int):
+        if only and qid not in only:
+            rows.append(previous[qid])
+            continue
         q, exp, res = questions[qid]["question"], expected[qid], results[qid]
         exp_statut = normalise_statut(exp["statut_attendu"]) or Statut.NON_COUVERT
         act_statut = normalise_statut(res["statut"]) or Statut.NON_COUVERT
