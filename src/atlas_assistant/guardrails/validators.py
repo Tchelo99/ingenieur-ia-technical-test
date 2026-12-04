@@ -14,6 +14,8 @@
   ambiguity, that citation is added (flag ``source_ajoutee``) instead of refusing: the figure is
   contractual, only its citation was missing. Any ambiguity (several excerpts hold the same
   figure) still fails closed.
+- A quoted contract term that contains a figure (« 100 % santé ») is a name, not a rate: when
+  the excerpts quote it, it is removed from the answer before the amount check.
 - Ungrounded durations (jours, mois, ans) and wrong stated calculations are flagged only.
 Each check appends a flag to ``guardrail_flags`` so the bench and the UI can show it.
 """
@@ -34,6 +36,7 @@ EQUATION_RE = re.compile(
 OPERATOR_RE = re.compile(r"[×x*+\-−]")
 OPERATOR_MAP = {"×": "*", "x": "*", "X": "*", "*": "*", "+": "+", "-": "-", "−": "-"}
 SOURCE_RE = re.compile(r"\b(CG|avenant)\b[\s,]*(?:art(?:icle)?\.?)?\s*(\d+(?:\.\d+)?)", re.I)
+QUOTED_TERM_RE = re.compile(r"«\s*([^»]*\d[^»]*?)\s*»")
 SMALL_INTS = {float(i) for i in range(1, 32)}
 TOLERANCE = 0.01
 
@@ -95,6 +98,14 @@ def priced_in(text: str) -> set[tuple[float, str]]:
         elif unit == "€" or unit.lower().startswith("euro"):
             found.add((_to_float(raw), "€"))
     return found
+
+
+def without_quoted_terms(text: str, context: list[Chunk]) -> str:
+    """Remove the contract's quoted terms that contain a figure (« 100 % santé ») from text."""
+    terms = {t for c in context for t in QUOTED_TERM_RE.findall(c.text)}
+    for term in sorted(terms, key=len, reverse=True):
+        text = re.sub(rf"«?\s*{re.escape(term)}\s*»?", " ", text, flags=re.IGNORECASE)
+    return text
 
 
 def numbers_in(text: str) -> set[float]:
@@ -191,7 +202,11 @@ def repair_sources(
     """Uncited excerpts that hold every missing amount, picked greedily (most amounts first).
     None when an amount is in no excerpt or when two excerpts tie (ambiguous: fail closed)."""
     cited = set(answer.sources)
-    candidates = {c.source_label: priced_in(c.text) for c in context if c.source_label not in cited}
+    candidates = {
+        c.source_label: priced_in(without_quoted_terms(c.text, context))
+        for c in context
+        if c.source_label not in cited
+    }
     remaining = set(missing)
     added: list[str] = []
     while remaining:
@@ -217,7 +232,7 @@ def check_amounts(
     cited = [c for c in context if c.source_label in set(answer.sources)]
     pool = numbers_in(question)
     for chunk in cited:
-        pool |= numbers_in(chunk.text)
+        pool |= numbers_in(without_quoted_terms(chunk.text, context))
 
     # Calculations may be written in the answer or in the model's reasoning trace: each one is
     # re-computed here and only counts if correct and built on grounded operands.
@@ -225,7 +240,7 @@ def check_amounts(
 
     flags: list[str] = []
     missing: set[tuple[float, str]] = set()
-    for raw_number, unit in QUANTITY_RE.findall(answer.reponse):
+    for raw_number, unit in QUANTITY_RE.findall(without_quoted_terms(answer.reponse, context)):
         if _in(_to_float(raw_number), allowed):
             continue
         flags.append(f"chiffre_non_justifie:{raw_number} {unit}")

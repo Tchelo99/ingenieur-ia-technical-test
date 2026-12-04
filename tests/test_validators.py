@@ -167,3 +167,20 @@ def test_ambiguous_repair_still_fails_closed(chunks):
     result, flags = validate(answer, ctx, "Remboursement ?")
     assert result.statut == Statut.NON_COUVERT
     assert "reponse_retrogradee" in flags
+
+
+def test_quoted_contract_term_is_not_a_rate(chunks):
+    answer = Answer(
+        reponse="Non, les implants sont exclus ; seuls les équipements « 100 % santé » diffèrent.",
+        sources=["CG art. 7.4", "CG art. 9"],
+        statut=Statut.REPONDU,
+    )
+    ctx = _ctx(chunks, "CG art. 7.1", "CG art. 7.2", "CG art. 7.4", "CG art. 9")
+    result, flags = validate(answer, ctx, "Implants ?")
+    assert result.statut == Statut.REPONDU and flags == []
+
+
+def test_bare_rate_outside_a_quoted_term_is_still_checked(chunks):
+    answer = Answer(reponse="Remboursé à 100 %.", sources=["CG art. 9"], statut=Statut.REPONDU)
+    result, flags = validate(answer, _ctx(chunks, "CG art. 7.2", "CG art. 9"), "Taux ?")
+    assert result.statut == Statut.NON_COUVERT and "reponse_retrogradee" in flags
