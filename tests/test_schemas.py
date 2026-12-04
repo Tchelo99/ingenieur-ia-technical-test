@@ -33,3 +33,9 @@ def test_user_prompt_carries_seniority_instruction():
     ctx = ResolvedContext(chunks=[], regime="CG v2026-01", instruction="x")
     assert "Ancienneté du contrat indiquée : non" in build_user_prompt("q", ctx)
     assert "« depuis 2 mois »" in build_user_prompt("q", ctx, "depuis 2 mois")
+
+
+def test_system_prompt_requires_the_total():
+    from atlas_assistant.generation.prompts import SYSTEM_PROMPT
+
+    assert "montant total pris en charge" in SYSTEM_PROMPT
