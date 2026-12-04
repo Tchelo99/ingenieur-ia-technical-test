@@ -15,13 +15,13 @@ has no expected source). Correct-refusal rate is computed on expected refusals, 
 rate on expected answers.
 """
 
-import csv
 import json
 import logging
 import sys
 from datetime import UTC, datetime
 
 from atlas_assistant.config import get_settings
+from atlas_assistant.csv_io import read_dicts, write_dicts, write_rows
 from atlas_assistant.guardrails.validators import normalise_statut
 from atlas_assistant.ingestion.parser import parse_corpus
 from atlas_assistant.schemas import SOURCE_SEPARATOR, Statut
@@ -32,8 +32,7 @@ log = logging.getLogger("eval")
 
 
 def _read_csv(path) -> dict[str, dict]:
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        return {row["id"]: row for row in csv.DictReader(f, delimiter=";")}
+    return {row["id"]: row for row in read_dicts(path)}
 
 
 def _read_jsonl(path) -> dict[str, dict]:
@@ -150,10 +149,7 @@ def main() -> None:
         )
 
     s.results_dir.mkdir(parents=True, exist_ok=True)
-    with (s.results_dir / "eval_details.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=m.DETAIL_COLUMNS, delimiter=";")
-        writer.writeheader()
-        writer.writerows(rows)
+    write_dicts(s.results_dir / "eval_details.csv", m.DETAIL_COLUMNS, rows)
 
     answered = [r for r in rows if r["statut_attendu"] == Statut.REPONDU.value]
     refusals = [r for r in rows if r["statut_attendu"] == Statut.NON_COUVERT.value]
@@ -181,10 +177,7 @@ def main() -> None:
         ("top_k", str(s.top_k), ""),
         ("horodatage_utc", datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), ""),
     ]
-    with (s.results_dir / "eval_summary.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, delimiter=";")
-        writer.writerow(m.SUMMARY_COLUMNS)
-        writer.writerows(summary)
+    write_rows(s.results_dir / "eval_summary.csv", m.SUMMARY_COLUMNS, summary)
 
     for metric, value, n in summary:
         log.info("%-28s %s %s", metric, value, f"(n={n})" if n != "" else "")

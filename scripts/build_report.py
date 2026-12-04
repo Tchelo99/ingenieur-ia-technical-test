@@ -1,17 +1,17 @@
 # ruff: noqa: E501  (inline CSS)
 """Render the bench CSVs as one readable HTML page: results/rapport_evaluation.html."""
 
-import csv
 import html
 from pathlib import Path
+
+from atlas_assistant.csv_io import read_dicts
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 TRUE = {"true", "1", "oui"}
 
 
 def read(name: str) -> list[dict[str, str]]:
-    with (RESULTS / name).open(encoding="utf-8") as f:
-        return list(csv.DictReader(f, delimiter=";"))
+    return read_dicts(RESULTS / name)
 
 
 def badge(value: str, invert: bool = False) -> str:

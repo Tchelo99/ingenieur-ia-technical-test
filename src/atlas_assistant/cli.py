@@ -6,13 +6,13 @@
 """
 
 import argparse
-import csv
 import json
 import sys
 
 import httpx
 
 from atlas_assistant.config import get_settings
+from atlas_assistant.csv_io import read_dicts, write_dicts
 from atlas_assistant.schemas import SOURCE_SEPARATOR, AskResponse
 
 RESULT_COLUMNS = ["id", "reponse", "sources", "statut"]
@@ -55,25 +55,22 @@ def cmd_batch(_: argparse.Namespace) -> None:
     questions_path = settings.eval_dir / "questions_evaluation.csv"
     settings.results_dir.mkdir(parents=True, exist_ok=True)
 
-    with questions_path.open(encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.DictReader(f, delimiter=";"))
+    rows = read_dicts(questions_path)
 
     results_path = settings.results_dir / "resultats.csv"
     raw_path = settings.results_dir / "batch_raw.jsonl"
     previous_question: str | None = None
+    results: list[dict] = []
 
     with (
         httpx.Client(base_url=settings.api_url, timeout=120) as client,
-        results_path.open("w", encoding="utf-8", newline="") as out,
         raw_path.open("w", encoding="utf-8") as raw,
     ):
-        writer = csv.DictWriter(out, fieldnames=RESULT_COLUMNS, delimiter=";")
-        writer.writeheader()
         for row in rows:
             question = row["question"]
             history = [previous_question] if previous_question and _is_follow_up(question) else []
             result = _ask(client, question, history)
-            writer.writerow(
+            results.append(
                 {
                     "id": row["id"],
                     "reponse": result.reponse,
@@ -87,6 +84,7 @@ def cmd_batch(_: argparse.Namespace) -> None:
             )
             previous_question = question
 
+    write_dicts(results_path, RESULT_COLUMNS, results)
     print(f"Écrit : {results_path} et {raw_path}")
 
 
