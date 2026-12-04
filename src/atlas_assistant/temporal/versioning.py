@@ -128,7 +128,8 @@ def resolve(retrieved: list[RetrievedChunk], care_dates: list[date]) -> Resolved
                 f"celles des CG qu'il modifie ({modified_txt}) ; "
                 "le reste des CG s'applique sans changement. "
                 "Quand tu utilises une disposition modifiée, cite l'article des CG et "
-                "l'article de l'avenant."
+                "l'article de l'avenant. Si ta réponse n'utilise aucune disposition modifiée, "
+                "ne mentionne pas l'avenant et ne le cite pas."
             ),
             care_dates=care_dates,
         )
@@ -156,11 +157,12 @@ def resolve(retrieved: list[RetrievedChunk], care_dates: list[date]) -> Resolved
         regime=f"Deux régimes : {base_version} avant le {_fr(start)}, "
         f"{avenant_version.lower()} à compter de cette date",
         instruction=(
-            f"{reason} et les articles {modified_txt} sont modifiés par l'"
-            f"{avenant_version.lower()} pour les soins à compter du {_fr(start)}. "
-            f"Donne la réponse pour les soins avant le {_fr(start)} (CG) ET pour les soins "
-            "à compter de cette date (avenant), en précisant chaque période, et cite les "
-            "articles des deux textes."
+            f"{reason}. L'{avenant_version.lower()} modifie uniquement {modified_txt} pour les "
+            f"soins à compter du {_fr(start)}. Si ta réponse utilise l'une de ces dispositions, "
+            f"donne la réponse pour les soins avant le {_fr(start)} (CG) ET pour les soins à "
+            "compter de cette date (avenant), en précisant chaque période, et cite les "
+            "articles des deux textes. Si elle n'en utilise aucune, réponds normalement, sans "
+            "distinguer de périodes, sans mentionner ni citer l'avenant."
         ),
         care_dates=care_dates,
         both_regimes=True,

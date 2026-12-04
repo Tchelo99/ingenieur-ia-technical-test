@@ -72,6 +72,15 @@ def normalise_source(raw: str) -> str | None:
     return make_source_label(doc, match.group(2))
 
 
+def amounts_in(text: str) -> set[float]:
+    """Numbers followed by € or % only (dates and article numbers excluded)."""
+    return {
+        _to_float(n)
+        for n, unit in QUANTITY_RE.findall(text)
+        if unit in {"€", "%"} or unit.lower().startswith("euro")
+    }
+
+
 def numbers_in(text: str) -> set[float]:
     return {_to_float(m) for m in NUMBER_RE.findall(text)}
 
@@ -114,6 +123,33 @@ def check_statut(raw_statut: str) -> tuple[Statut, list[str]]:
     return statut, []
 
 
+def _drop_irrelevant_amendments(
+    kept: list[str], reponse: str, context: list[Chunk]
+) -> tuple[list[str], list[str]]:
+    """An amendment citation is kept only if the answer also cites the article it amends, or
+    uses one of the figures the amendment introduces (e.g. 55 € replacing 40 €)."""
+    by_label = {c.source_label: c for c in context}
+    answer_amounts = amounts_in(reponse)
+    result: list[str] = []
+    dropped: list[str] = []
+    for label in kept:
+        chunk = by_label[label]
+        if not chunk.amends:
+            result.append(label)
+            continue
+        targets_cited = any(t in kept for t in chunk.amends)
+        old_amounts: set[float] = set()
+        for target in chunk.amends:
+            if target in by_label:
+                old_amounts |= amounts_in(by_label[target].text)
+        new_amounts = amounts_in(chunk.text) - old_amounts
+        if targets_cited or answer_amounts & new_amounts:
+            result.append(label)
+        else:
+            dropped.append(label)
+    return result, dropped
+
+
 def check_sources(answer: Answer, context: list[Chunk]) -> tuple[Answer, list[str]]:
     valid = {c.source_label for c in context}
     flags: list[str] = []
@@ -124,6 +160,8 @@ def check_sources(answer: Answer, context: list[Chunk]) -> tuple[Answer, list[st
             flags.append(f"source_rejetee:{raw}")
         elif label not in kept:
             kept.append(label)
+    kept, dropped = _drop_irrelevant_amendments(kept, answer.reponse, context)
+    flags += [f"avenant_non_pertinent:{label}" for label in dropped]
     answer = answer.model_copy(update={"sources": kept})
     if answer.statut == Statut.REPONDU and not kept:
         flags.append("repondu_sans_source")
@@ -131,7 +169,9 @@ def check_sources(answer: Answer, context: list[Chunk]) -> tuple[Answer, list[st
     return answer, flags
 
 
-def check_amounts(answer: Answer, context: list[Chunk], question: str) -> tuple[Answer, list[str]]:
+def check_amounts(
+    answer: Answer, context: list[Chunk], question: str, raisonnement: str | None = None
+) -> tuple[Answer, list[str]]:
     if answer.statut != Statut.REPONDU:
         return answer, []
     cited = [c for c in context if c.source_label in set(answer.sources)]
@@ -139,7 +179,9 @@ def check_amounts(answer: Answer, context: list[Chunk], question: str) -> tuple[
     for chunk in cited:
         pool |= numbers_in(chunk.text)
 
-    allowed = pool | stated_results(answer.reponse, pool)
+    # Calculations may be written in the answer or in the model's reasoning trace: each one is
+    # re-computed here and only counts if correct and built on grounded operands.
+    allowed = pool | stated_results(f"{raisonnement or ''}\n{answer.reponse}", pool)
 
     flags: list[str] = []
     downgrade = False
@@ -158,7 +200,9 @@ def check_amounts(answer: Answer, context: list[Chunk], question: str) -> tuple[
     return answer, flags
 
 
-def validate(answer: Answer, context: list[Chunk], question: str) -> tuple[Answer, list[str]]:
+def validate(
+    answer: Answer, context: list[Chunk], question: str, raisonnement: str | None = None
+) -> tuple[Answer, list[str]]:
     """Run every check in order; return the (possibly downgraded) answer and the flags."""
     flags: list[str] = []
     if not answer.reponse.strip():
@@ -168,6 +212,6 @@ def validate(answer: Answer, context: list[Chunk], question: str) -> tuple[Answe
         )
     answer, f = check_sources(answer, context)
     flags += f
-    answer, f = check_amounts(answer, context, question)
+    answer, f = check_amounts(answer, context, question, raisonnement)
     flags += f
     return answer, flags

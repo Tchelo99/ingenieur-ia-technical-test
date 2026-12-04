@@ -111,3 +111,35 @@ def test_refusal_is_not_amount_checked(chunks):
     )
     result, flags = validate(answer, _ctx(chunks, "CG art. 10.1"), "cotisation ?")
     assert result.statut == Statut.NON_COUVERT and flags == []
+
+
+def test_calculation_in_reasoning_grounds_answer(chunks):
+    answer = Answer(
+        reponse="15 jours sont pris en charge, soit 825 € au total.",
+        sources=["CG art. 4.4", "Avenant art. 1"],
+        statut=Statut.REPONDU,
+    )
+    ctx = _ctx(chunks, "CG art. 4.4", "Avenant art. 1")
+    result, _ = validate(answer, ctx, "25 jours", raisonnement="15 × 55 € = 825 €")
+    assert result.statut == Statut.REPONDU
+
+
+def test_irrelevant_amendment_citation_is_dropped(chunks):
+    answer = Answer(
+        reponse="Non, l'hospitalisation pour maladie a un délai de carence de 3 mois.",
+        sources=["CG art. 3", "Avenant art. 1"],
+        statut=Statut.REPONDU,
+    )
+    result, flags = validate(answer, _ctx(chunks, "CG art. 3", "CG art. 4.4", "Avenant art. 1"), "")
+    assert result.sources == ["CG art. 3"]
+    assert "avenant_non_pertinent:Avenant art. 1" in flags
+
+
+def test_amendment_kept_when_its_new_amount_is_used(chunks):
+    answer = Answer(
+        reponse="55 € par jour à compter du 01/07/2026.",
+        sources=["Avenant art. 1"],
+        statut=Statut.REPONDU,
+    )
+    result, _ = validate(answer, _ctx(chunks, "CG art. 4.4", "Avenant art. 1"), "septembre 2026")
+    assert result.sources == ["Avenant art. 1"]

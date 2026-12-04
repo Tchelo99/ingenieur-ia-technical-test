@@ -102,7 +102,11 @@ def answer(question: str, history: list[str] | None = None) -> AskResponse:
         )
 
     parsed, raisonnement, flags = _parse(raw)
-    checked, guard_flags = validate(parsed, [r.chunk for r in context.chunks], standalone)
+    checked, guard_flags = validate(
+        parsed, [r.chunk for r in context.chunks], standalone, raisonnement
+    )
+    if context.both_regimes and not any(s.startswith("Avenant") for s in checked.sources):
+        base["regime"] = "CG v2026-01 (dispositions non modifiées par l'avenant)"
     return AskResponse(
         **checked.model_dump(),
         raisonnement=raisonnement,
