@@ -10,12 +10,16 @@ import markdown
 from xhtml2pdf import pisa
 
 CSS = """
-@page { size: A4; margin: 1.4cm 1.6cm; }
-body { font-family: Helvetica; font-size: 9.5pt; line-height: 1.3; }
-h1 { font-size: 15pt; margin: 0 0 4pt 0; }
-h2 { font-size: 11pt; margin: 8pt 0 2pt 0; }
-table { border-collapse: collapse; width: 100%; }
-td, th { border: 0.5pt solid #999; padding: 2pt 4pt; font-size: 8.5pt; }
+@page { size: A4; margin: 1cm 1.2cm; }
+body { font-family: Helvetica; font-size: 8.4pt; line-height: 1.22; }
+h1 { font-size: 13pt; margin: 0 0 3pt 0; }
+h2 { font-size: 10pt; margin: 6pt 0 2pt 0; color: #1f3a5f; }
+p { margin: 0 0 3pt 0; }
+ul, ol { margin: 0 0 3pt 0; }
+li { margin: 0; }
+table { width: 100%; margin: 2pt 0 3pt 0; }
+td, th { border: 0.5pt solid #999; padding: 1.5pt 3pt; font-size: 8pt; vertical-align: top; }
+th { background-color: #e8eef5; }
 """
 
 
