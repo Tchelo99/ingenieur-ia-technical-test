@@ -127,7 +127,7 @@ recall as a separate metric.
 │   ├── corpus/                    # CG + Avenant markdown (read-only)
 │   └── eval/
 │       ├── questions_evaluation.csv
-│       └── reponses_attendues.csv # id;reponse_attendue;sources_attendues;statut_attendu
+│       └── reponses_attendues.csv # id;reponse_attendue;sources_attendues;statut_attendu;faits_cles (validated by the candidate)
 ├── src/atlas_assistant/
 │   ├── config.py                  # pydantic-settings, reads .env
 │   ├── schemas.py                 # Pydantic models: Chunk, Answer, Source, Statut
@@ -210,14 +210,15 @@ Run with `make eval`. Inputs: `questions_evaluation.csv`, `reponses_attendues.cs
 
 | Metric | Method | Output column |
 |---|---|---|
-| Exact answer | DeepEval `GEval` (LLM-as-judge, DeepSeek), criteria: same facts, amounts, conditions and conclusion as the expected answer; extra unsupported cover = fail | `correctness_score`, `correctness_pass`, `correctness_reason` |
-| Exact sources | Deterministic: normalised set of predicted sources == expected set (also report precision/recall) | `sources_exact`, `sources_precision`, `sources_recall` |
+| Exact answer (headline) | judge pass AND correct status AND every key fact (`faits_cles`, `|` = all, `/` = alternatives) present in the answer | `reponse_exacte` |
+| Judge correctness | DeepEval `GEval` (LLM-as-judge, `deepseek-v4-pro` via `eval.metrics.DeepSeekJudge`), criteria: same facts, amounts, conditions and conclusion as the expected answer; extra unsupported cover = fail | `correctness_score`, `correctness_pass`, `correctness_reason` |
+| Exact sources | Deterministic: normalised set of predicted sources == expected set (also precision/recall). Computed on expected-RÉPONDU questions only: an expected refusal has no expected source | `sources_exact`, `sources_precision`, `sources_recall` |
 | Correct refusal | Deterministic: `statut` matches expected status (refusal rate computed on expected-refusal questions, false-refusal rate on the others) | `refusal_correct` |
-| Invented guarantee | `statut = RÉPONDU` while the expected answer says not covered, or GEval flags asserted cover absent from the documents. Reported separately, highest severity | `invented_guarantee` |
+| Invented guarantee | `statut = RÉPONDU` while the expected answer says not covered, or a second GEval metric ("Absence de garantie inventée") scores < 0.5. Reported separately, highest severity | `invented_guarantee` |
 | Retrieval recall | Expected sources ⊆ retrieved chunk labels | `retrieval_hit` |
 
 Files (all `;`-separated, UTF-8, one header row):
-- `results/eval_details.csv`: `id;question;reponse_attendue;reponse_obtenue;sources_attendues;sources_obtenues;statut_attendu;statut_obtenu;correctness_score;correctness_pass;correctness_reason;sources_exact;sources_precision;sources_recall;refusal_correct;invented_guarantee;retrieval_hit`
+- `results/eval_details.csv`: columns in `eval/metrics.py::DETAIL_COLUMNS` (expected vs obtained answer, sources, status; `reponse_exacte`, GEval score/reason, `faits_cles_ok`, source exact/precision/recall, `refusal_correct`, `invented_guarantee`, `retrieval_hit`, guardrail flags)
 - `results/eval_summary.csv`: `metric;value;n` (one row per rate, plus model names and run timestamp)
 - `results/analyse_erreurs.md`: short written analysis, in French, of every failure, its root cause (retrieval / date / generation / judge), and the conclusion.
 
