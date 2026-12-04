@@ -13,8 +13,8 @@ class Settings(BaseSettings):
     # DeepSeek: generation + judge
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_base_url: str = "https://api.deepseek.com"
-    llm_model: str = "deepseek-chat"
-    judge_model: str = "deepseek-chat"
+    llm_model: str = "deepseek-flash"  # DeepSeek-V4.1-Flash
+    judge_model: str = "deepseek-v4-pro"  # DeepSeek-V4-Pro
     llm_timeout_s: float = 60.0
 
     # OpenRouter: embeddings

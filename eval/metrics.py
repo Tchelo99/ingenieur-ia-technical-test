@@ -1,7 +1,8 @@
 """Evaluation metrics: DeepEval GEval (LLM-as-judge) + deterministic checks.
 
 Judge model: DeepSeek, wrapped as a DeepEval custom model.
-Known bias: judge and generator come from the same model family (self-preference). Mitigated by
+Known bias: judge (deepseek-v4-pro) and generator (deepseek-flash) share a model family (residual
+self-preference). Mitigated by a stronger judge,
 strict criteria, deterministic metrics alongside, and manual review of every judge verdict.
 """
 

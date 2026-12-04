@@ -93,7 +93,7 @@ The candidate writes the expected answers. Do not silently fill `reponses_attend
 | Layer | Choice | Notes |
 |---|---|---|
 | Language | Python 3.12, managed with **uv** (`pyproject.toml` + `uv.lock`) | Host Windows Python launcher is broken: use `uv run` or Docker, never bare `python` |
-| LLM | **DeepSeek API** (OpenAI-compatible, `https://api.deepseek.com`) | `deepseek-chat` for generation; JSON output via `response_format={"type":"json_object"}` |
+| LLM | **DeepSeek API** (OpenAI-compatible, `https://api.deepseek.com`) | Generation: `deepseek-flash` (DeepSeek-V4.1-Flash). Judge: `deepseek-v4-pro` (DeepSeek-V4-Pro). Both are reasoning models (`reasoning_content` in the reply, ignore it in the answer) and support `response_format={"type":"json_object"}`. `deepseek-chat` no longer exists. IDs checked on `GET /models` |
 | Embeddings | `openai/text-embedding-3-small` through **OpenRouter** (`https://openrouter.ai/api/v1`, OpenAI-compatible client) | 1536 dims, cosine |
 | Vector DB | **Qdrant** (Docker image `qdrant/qdrant`) | Both documents embedded in one collection, distinguished by payload |
 | API | **FastAPI** + Uvicorn, exposed locally via `Dockerfile` | Core logic lives in the package, API is a thin layer |
@@ -220,7 +220,7 @@ Files (all `;`-separated, UTF-8, one header row):
 - `results/eval_summary.csv`: `metric;value;n` (one row per rate, plus model names and run timestamp)
 - `results/analyse_erreurs.md`: short written analysis, in French, of every failure, its root cause (retrieval / date / generation / judge), and the conclusion.
 
-Known bias to state in the analysis: the judge and the generator are the same model family (self-preference). Mitigations: strict GEval criteria, deterministic metrics alongside, manual review of every judge verdict on the 20 questions.
+Known bias to state in the analysis: the judge (`deepseek-v4-pro`) and the generator (`deepseek-flash`) are different models but the same family (residual self-preference). Mitigations: a stronger judge than the generator, strict GEval criteria, deterministic metrics alongside, manual review of every judge verdict on the 20 questions.
 
 ---
 
