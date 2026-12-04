@@ -36,7 +36,8 @@ EQUATION_RE = re.compile(
 OPERATOR_RE = re.compile(r"[×x*+\-−]")
 OPERATOR_MAP = {"×": "*", "x": "*", "X": "*", "*": "*", "+": "+", "-": "-", "−": "-"}
 SOURCE_RE = re.compile(r"\b(CG|avenant)\b[\s,]*(?:art(?:icle)?\.?)?\s*(\d+(?:\.\d+)?)", re.I)
-QUOTED_TERM_RE = re.compile(r"«\s*([^»]*\d[^»]*?)\s*»")
+# A name such as « 100 % santé »: a rate followed by words, nothing else, inside quotes.
+QUOTED_TERM_RE = re.compile(r"«\s*(\d+\s*%\s+[^\d»€]{1,20}?)\s*»")
 SMALL_INTS = {float(i) for i in range(1, 32)}
 TOLERANCE = 0.01
 
