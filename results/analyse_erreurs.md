@@ -16,7 +16,7 @@ Exécution finale du 04/12/2026 (`make bench` sur la VM) : génération `deepsee
 
 ## Erreurs restantes
 
-1. **Q16, total non écrit (génération)** : « 15 jours à 55 € par jour » est juste, mais le total de 825 € attendu n'est pas écrit. Le juge note 0,8 ; le contrôle des faits clés échoue. Une réponse incomplète, pas fausse : le conseiller a les deux opérandes.
+1. **Q16, total non écrit (génération)** : « 15 jours à 55 € par jour » est juste, mais le total de 825 € attendu n'est pas écrit. Le juge note 0,8 ; le contrôle des faits clés échoue. Une réponse incomplète, pas fausse : le conseiller a les deux opérandes. **Corrigé après l'exécution** : règle ajoutée au prompt (quantité dans la question + montant par unité dans le contrat ⇒ calcul et total toujours écrits) ; Q16 rejouée : « 15 × 55 € = 825 € », Q5 et Q8 inchangées et justes (`rerun_q16_q5_q8.txt`).
 2. **Q7, transport non mentionné (génération / sévérité du juge)** : la réponse dit que l'hébergement en cure thermale est exclu (CG art. 9), ce qui répond à la question ; l'attendu ajoute que le transport l'est aussi. Le juge (0,6) considère cette omission comme essentielle. Discutable : la question ne porte que sur l'hébergement.
 3. **Q4, source incomplète (génération)** : « implants non couverts (CG art. 7.4) » est juste, mais CG art. 9 (qui les exclut aussi) n'est pas cité. Seul écart de source : aucune source en trop sur les 18 questions.
 
