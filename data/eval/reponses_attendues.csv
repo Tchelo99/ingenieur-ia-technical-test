@@ -1,1 +1,21 @@
-id;reponse_attendue;sources_attendues;statut_attendu
+id;reponse_attendue;sources_attendues;statut_attendu;faits_cles
+1;55 € par jour (soins de septembre 2026 : l'avenant s'applique), dans la limite de 30 jours par année civile et par bénéficiaire, 15 jours en établissement psychiatrique.;CG art. 4.4 | Avenant art. 1;RÉPONDU;55 €
+2;40 € par jour (soins de mars 2026, avant l'avenant : conditions générales seules), dans la limite de 30 jours par année civile et par bénéficiaire, 15 jours en établissement psychiatrique.;CG art. 4.4;RÉPONDU;40 €
+3;"Non, pas encore : une appendicite est une hospitalisation consécutive à une maladie, soumise à un délai de carence de 3 mois ; avec 2 mois d'ancienneté, la garantie n'est pas encore due.";CG art. 3;RÉPONDU;3 mois
+4;"Non : les implants dentaires ne sont pas couverts ; ils figurent aussi dans les exclusions.";CG art. 7.4 | CG art. 9;RÉPONDU;
+5;150 € au total : pour des soins à partir du 1er juillet 2026, l'avenant limite la prise en charge à 50 € par séance (6 × 50 € = 300 €) dans la limite d'un forfait de 150 € par année civile, atteint ici.;CG art. 5.2 | Avenant art. 2;RÉPONDU;150 €|50 €
+6;"Il peut résilier à tout moment, sans frais ni pénalité, puisqu'il a plus d'un an d'adhésion ; la résiliation prend effet un mois après la réception de sa notification par la Mutuelle.";CG art. 11.2;RÉPONDU;tout moment|un mois/1 mois
+7;Non : les frais d'hébergement et de transport liés aux cures thermales sont exclus.;CG art. 9;RÉPONDU;
+8;400 € : le forfait naissance est de 200 € par enfant (2 × 200 € = 400 €), et le délai de carence de 12 mois est écoulé puisque le contrat a pris effet il y a 14 mois.;CG art. 8 | CG art. 3;RÉPONDU;400 €
+9;"Oui : un bénéficiaire de moins de 16 ans a droit à un équipement optique par an ; le précédent date de 13 mois.";CG art. 6.1;RÉPONDU;
+10;Les documents ne prévoient aucune assistance rapatriement : la question n'est pas couverte par les documents contractuels.;;NON COUVERT PAR LES DOCUMENTS;
+11;"Les documents ne donnent aucun montant de cotisation ; ils indiquent seulement qu'elle est payable mensuellement par prélèvement et révisable au 1er janvier.";;NON COUVERT PAR LES DOCUMENTS;
+12;La prémisse est fausse : les implants dentaires ne sont pas couverts et sont exclus, donc aucun remboursement. Le taux de 250 % BR concerne les prothèses dentaires hors « 100 % santé », pas les implants.;CG art. 7.4 | CG art. 9;RÉPONDU;
+13;130 % de la base de remboursement pour un praticien non adhérent à l'OPTAM ou à l'OPTAM-CO.;CG art. 4.2;RÉPONDU;130 %
+14;Jusqu'à 70 ans au plus à la date de la demande d'adhésion.;CG art. 2.1;RÉPONDU;70 ans
+15;La Mutuelle accuse réception sous 10 jours ouvrables et répond dans un délai de 2 mois.;CG art. 12.1;RÉPONDU;10 jours|2 mois
+16;15 jours sont pris en charge (limite annuelle en établissement psychiatrique), au tarif de 55 € par jour (soins d'octobre 2026, avenant applicable), soit 15 × 55 € = 825 €.;CG art. 4.4 | Avenant art. 1;RÉPONDU;15 jours|55 €|825 €
+17;1 200 € par année civile et par bénéficiaire (prothèses remboursées à 250 % BR dans cette limite).;CG art. 7.2;RÉPONDU;1 200 €/1200 €
+18;Oui : les lentilles, y compris non remboursées par la Sécurité sociale, bénéficient d'un forfait de 100 € par année civile et par bénéficiaire.;CG art. 6.3;RÉPONDU;100 €
+19;"Non : l'exclusion vise seulement la chirurgie esthétique non prise en charge par la Sécurité sociale ; une chirurgie réparatrice prise en charge par la Sécurité sociale n'entre pas dans cette exclusion.";CG art. 9;RÉPONDU;
+20;Au moins 2 mois avant la date de révision, la cotisation pouvant être révisée au 1er janvier de chaque année.;CG art. 10.2;RÉPONDU;2 mois
