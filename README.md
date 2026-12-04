@@ -42,7 +42,7 @@ Une question de suivi (« Et en octobre 2026 ? ») est reformulée en question a
 |---|---|
 | `make ask Q="..."` | pose une question à l'assistant |
 | `make batch` | répond aux 20 questions → `results/resultats.csv` |
-| `make eval` | banc d'évaluation → `results/eval_details.csv`, `results/eval_summary.csv` |
+| `make eval` | banc d'évaluation → `results/eval_details.csv`, `results/eval_summary.csv` (`make eval IDS=16` : re-note seulement ces questions) |
 | `make bench` | `batch` puis `eval` |
 | `make report` | vue HTML lisible des CSV du banc → `results/rapport_evaluation.html` |
 | `make test` | tests unitaires hors ligne |
@@ -92,13 +92,13 @@ tests/       tests unitaires
 
 | Indicateur | Valeur |
 |---|---|
-| Réponses exactes (juge GEval + statut + faits clés) | 18 / 20 |
+| Réponses exactes (juge GEval + statut + faits clés) | 19 / 20 |
 | Garanties inventées | 0 |
 | Refus justes / faux refus | 2 / 2 · 0 / 18 |
 | Sources exactes · rappel · précision | 94 % · 97 % · 100 % |
 | Rappel de la recherche | 100 % |
 
-Exécution complète du 04/12/2026 (`make bench` sur la VM, code final). Écarts : Q7 n'évoque pas le transport (exclu avec l'hébergement), Q16 donne 15 jours à 55 € sans écrire le total de 825 €, Q4 juste mais sans citer CG art. 9. Avant la correction des sources, une exécution donnait 20 / 20 réponses exactes mais 78 % de sources exactes (articles de carence cités en trop).
+Exécution complète du 04/12/2026 (`make bench` sur la VM), puis Q16 seule rejouée et re-notée après l'ajout de la règle « calcul et total toujours écrits » (`make eval IDS=16` : seule cette ligne est re-notée, les autres sont conservées). Écarts restants : Q7 n'évoque pas le transport (exclu avec l'hébergement), Q4 juste mais sans citer CG art. 9. Avant la correction des sources, une exécution donnait 20 / 20 réponses exactes mais 78 % de sources exactes (articles de carence cités en trop).
 
 Fichiers : `results/resultats.csv` (livrable), `results/eval_details.csv`, `results/eval_summary.csv`,
 et leur vue lisible [`results/rapport_evaluation.html`](results/rapport_evaluation.html) (`make report` : taux en cartes, une ligne par question avec réponse obtenue / attendue et pastilles vert / rouge).
@@ -111,7 +111,8 @@ Itérations suivantes, pour corriger les sources en trop (VM, 04/12/2026) :
 | Carence conditionnée à l'ancienneté + citation stricte | 16 / 20 | 100 % | 0 | Q12 refusée : montants de CG 7.2 utilisés sans la citer (le garde-fou refuse, comme prévu) ; Q2 sans mention du texte applicable ; Q20 « peut être révisée » devenu certain ; Q19 juste mais rejetée par le juge |
 | + réparation de citation, texte applicable, modalité | 17 / 20 | 100 % | 0 | Q1 et Q7 trop courtes (limites omises) ; Q12 refusée sur « 100 % santé » lu comme un taux |
 | + « 100 % santé » traité comme un nom, limites toujours données | Q1, Q7, Q12 rejouées : justes | Q12 cite CG 7.4, 9 et 7.2 | 0 | Réponse attendue de Q12 complétée par CG art. 7.2 (elle en utilise le contenu) |
-| Banc complet, code final | 18 / 20 | 94 % | 0 | Tableau ci-dessus |
+| Banc complet | 18 / 20 | 94 % | 0 | Q16 sans le total de 825 € |
+| + règle « total toujours écrit », Q16 rejouée et re-notée | 19 / 20 | 94 % | 0 | Tableau ci-dessus |
 
 Sortie de `make eval` (DeepEval, juge `deepseek-v4-pro`) : une ligne par question, puis les taux.
 Capture d'une exécution intermédiaire (04/12/2026, 11:57 UTC, 17 / 20 réponses exactes), faite

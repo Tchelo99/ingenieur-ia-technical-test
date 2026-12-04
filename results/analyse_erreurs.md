@@ -1,12 +1,12 @@
 # Analyse des erreurs du banc d'évaluation
 
-Exécution finale du 04/12/2026 (`make bench` sur la VM) : génération `deepseek-flash`, juge `deepseek-v4-pro`, embeddings `openai/text-embedding-3-small`, top-k 8. Détail : `eval_details.csv` ; synthèse : `eval_summary.csv` ; vue lisible : `rapport_evaluation.html`.
+Exécution complète du 04/12/2026 (`make bench` sur la VM), puis Q16 rejouée et re-notée seule (`make eval IDS=16`) après correction : génération `deepseek-flash`, juge `deepseek-v4-pro`, embeddings `openai/text-embedding-3-small`, top-k 8. Détail : `eval_details.csv` ; synthèse : `eval_summary.csv` ; vue lisible : `rapport_evaluation.html`.
 
 ## Résultats
 
 | Indicateur | Valeur | n |
 |---|---|---|
-| Réponses exactes (juge + statut + faits clés) | **18 / 20** | 20 |
+| Réponses exactes (juge + statut + faits clés) | **19 / 20** | 20 |
 | Garanties inventées | **0** | 20 |
 | Refus justes (Q10, Q11) | 2 / 2 | 2 |
 | Faux refus | 0 / 18 | 18 |
@@ -16,7 +16,7 @@ Exécution finale du 04/12/2026 (`make bench` sur la VM) : génération `deepsee
 
 ## Erreurs restantes
 
-1. **Q16, total non écrit (génération)** : « 15 jours à 55 € par jour » est juste, mais le total de 825 € attendu n'est pas écrit. Le juge note 0,8 ; le contrôle des faits clés échoue. Une réponse incomplète, pas fausse : le conseiller a les deux opérandes. **Corrigé après l'exécution** : règle ajoutée au prompt (quantité dans la question + montant par unité dans le contrat ⇒ calcul et total toujours écrits) ; Q16 rejouée : « 15 × 55 € = 825 € », Q5 et Q8 inchangées et justes (`rerun_q16_q5_q8.txt`).
+1. **Q16, total non écrit (génération) — corrigé** : « 15 jours à 55 € par jour » est juste, mais le total de 825 € attendu n'est pas écrit. Le juge note 0,8 ; le contrôle des faits clés échoue. Une réponse incomplète, pas fausse : le conseiller a les deux opérandes. **Corrigé après l'exécution** : règle ajoutée au prompt (quantité dans la question + montant par unité dans le contrat ⇒ calcul et total toujours écrits) ; Q16 rejouée : « 15 × 55 € = 825 € », re-notée exacte (juge 1,00), Q5 et Q8 inchangées et justes (`rerun_q16_q5_q8.txt`).
 2. **Q7, transport non mentionné (génération / sévérité du juge)** : la réponse dit que l'hébergement en cure thermale est exclu (CG art. 9), ce qui répond à la question ; l'attendu ajoute que le transport l'est aussi. Le juge (0,6) considère cette omission comme essentielle. Discutable : la question ne porte que sur l'hébergement.
 3. **Q4, source incomplète (génération)** : « implants non couverts (CG art. 7.4) » est juste, mais CG art. 9 (qui les exclut aussi) n'est pas cité. Seul écart de source : aucune source en trop sur les 18 questions.
 
@@ -36,7 +36,7 @@ Exécution finale du 04/12/2026 (`make bench` sur la VM) : génération `deepsee
 ## Conclusions
 
 - **L'objectif prioritaire est tenu** : aucune garantie inventée, aucun faux refus, dates et avenant appliqués correctement, prémisse fausse (Q12) corrigée et sourcée.
-- **La précision des sources est passée de 89 % à 100 %** (78 % → 94 % de sources exactes), au prix de deux réponses un peu moins complètes : il y a un arbitrage entre concision et exhaustivité, à régler avec les conseillers (que veulent-ils lire à l'écran ?).
+- **La précision des sources est passée de 89 % à 100 %** (78 % → 94 % de sources exactes), au prix de réponses parfois moins complètes (Q16 corrigée par une règle, Q7 restante) : il y a un arbitrage entre concision et exhaustivité, à régler avec les conseillers (que veulent-ils lire à l'écran ?).
 - **Le garde-fou a joué son rôle** : quand le modèle a utilisé des chiffres sans source, la réponse a été refusée plutôt que publiée ; la réparation de citation transforme ce refus en réponse sourcée sans relâcher la règle.
 - **Variance** : un modèle à raisonnement varie d'une exécution à l'autre (Q7 juste au passage précédent, fausse ici). Un seul passage sur 20 questions ne suffit pas : il faut plusieurs exécutions et une moyenne.
 - **Le banc a trouvé des défauts dans le banc lui-même** (échelle du juge, source manquante dans l'attendu de Q12) ; un verdict du juge était faux (Q19, exclusion lue correctement mais rejetée) : un juge LLM doit toujours être relu, les métriques déterministes servent de garde-fou au juge.
