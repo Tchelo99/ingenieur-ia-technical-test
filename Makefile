@@ -73,3 +73,6 @@ pdf:
 
 clean:
 	$(COMPOSE) --profile tools down -v --remove-orphans
+
+report: ## HTML view of the bench CSVs -> results/rapport_evaluation.html
+	uv run python scripts/build_report.py
