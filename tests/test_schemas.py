@@ -24,3 +24,12 @@ def test_chunk_source_label():
         amends=["CG art. 4.4"],
     )
     assert chunk.source_label == "Avenant art. 1"
+
+
+def test_user_prompt_carries_seniority_instruction():
+    from atlas_assistant.generation.prompts import build_user_prompt
+    from atlas_assistant.temporal.versioning import ResolvedContext
+
+    ctx = ResolvedContext(chunks=[], regime="CG v2026-01", instruction="x")
+    assert "Ancienneté du contrat indiquée : non" in build_user_prompt("q", ctx)
+    assert "« depuis 2 mois »" in build_user_prompt("q", ctx, "depuis 2 mois")
