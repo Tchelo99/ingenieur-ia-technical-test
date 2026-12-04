@@ -27,6 +27,19 @@ MONTH_RE = re.compile(rf"\b(?:(\d{{1,2}})(?:er)?\s+)?({_MONTHS})\b(?:\s+(\d{{4}}
 YEAR_RE = re.compile(r"\b(20[1-3]\d)\b(?!\s*(?:€|eur|euros?|%))", re.IGNORECASE)
 YEAR_LOOKAHEAD_CHARS = 40
 
+# Seniority cues: waiting periods (carence) only matter when the question gives the CONTRACT's age
+# or start, or asks about waiting periods. A bare "il y a 13 mois" can date something else (the last
+# pair of glasses in Q9), so durations count only next to a membership word.
+_DURATION = r"(?:\d+|un|une|deux|trois|six|douze)\s*(?:jours?|semaines?|mois|ans?)"
+_MEMBERSHIP = r"(?:contrat|adhésion|adhéré|adhérente?|inscrite?|souscrit|affiliée?|assurée?|membre)"
+SENIORITY_RE = re.compile(
+    rf"\b{_MEMBERSHIP}\b[^.?!]{{0,40}}?\b(?:depuis|il y a)\s+{_DURATION}\b"
+    r"|\bpris effet\b|\bprise d'effet\b|\bdate d'adhésion\b|\bsignature du bulletin\b"
+    r"|\bvien[st] d'adhérer\b|\bnouvel(?:le)? adhérente?\b|\brécemment adhéré\b"
+    r"|\bcarences?\b|\bdélai d'attente\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class ResolvedContext:
@@ -36,6 +49,12 @@ class ResolvedContext:
     care_dates: list[date] = field(default_factory=list)
     both_regimes: bool = False
     out_of_range: bool = False
+
+
+def find_seniority_cue(question: str) -> str | None:
+    """The phrase that gives the contract's age or start, or asks about waiting periods."""
+    match = SENIORITY_RE.search(question)
+    return match.group(0) if match else None
 
 
 def _safe_date(year: int, month: int, day: int) -> date | None:

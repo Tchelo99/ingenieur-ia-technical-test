@@ -16,7 +16,11 @@ from atlas_assistant.generation import llm, prompts
 from atlas_assistant.guardrails.validators import check_statut, validate
 from atlas_assistant.retrieval import retriever
 from atlas_assistant.schemas import Answer, AskResponse, Statut
-from atlas_assistant.temporal.versioning import extract_care_dates, resolve
+from atlas_assistant.temporal.versioning import (
+    extract_care_dates,
+    find_seniority_cue,
+    resolve,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -88,7 +92,7 @@ def answer(question: str, history: list[str] | None = None) -> AskResponse:
             **base,
         )
 
-    user_prompt = prompts.build_user_prompt(standalone, context)
+    user_prompt = prompts.build_user_prompt(standalone, context, find_seniority_cue(standalone))
     try:
         raw = llm.complete_json(prompts.SYSTEM_PROMPT, user_prompt)
     except llm.LLMError as exc:

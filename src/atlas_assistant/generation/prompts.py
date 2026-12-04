@@ -59,8 +59,22 @@ def _format_chunk(chunk) -> str:
     return f"[{chunk.source_label} — {chunk.title}] ({meta})\n{chunk.text}"
 
 
-def build_user_prompt(question: str, context: ResolvedContext) -> str:
-    """Render the question, the regime applied and the labelled excerpts."""
+def seniority_instruction(cue: str | None) -> str:
+    if cue:
+        return (
+            f"oui (« {cue} ») : vérifie les délais de carence applicables et cite l'article "
+            "des carences si tu l'utilises."
+        )
+    return (
+        "non : la question ne donne ni ancienneté ni date d'adhésion ; ne mentionne pas les "
+        "délais de carence et ne cite pas l'article qui les fixe."
+    )
+
+
+def build_user_prompt(
+    question: str, context: ResolvedContext, seniority_cue: str | None = None
+) -> str:
+    """Render the question, the regime applied, the seniority instruction and the excerpts."""
     if context.care_dates:
         dates = ", ".join(d.strftime("%d/%m/%Y") for d in context.care_dates)
     else:

@@ -5,7 +5,7 @@ import pytest
 
 from atlas_assistant.ingestion.parser import parse_corpus
 from atlas_assistant.schemas import RetrievedChunk
-from atlas_assistant.temporal.versioning import extract_care_dates, resolve
+from atlas_assistant.temporal.versioning import extract_care_dates, find_seniority_cue, resolve
 
 CORPUS = Path(__file__).resolve().parents[1] / "data" / "corpus"
 
@@ -76,3 +76,23 @@ def test_care_before_contract_version_is_out_of_range(room_context):
 def test_unamended_context_is_plain_cg(room_context):
     ctx = resolve([room_context[2]], [date(2026, 9, 1)])
     assert ctx.regime == "CG v2026-01" and not ctx.both_regimes
+
+
+@pytest.mark.parametrize(
+    ("question", "has_cue"),
+    [
+        ("Un adhérent dont le contrat a pris effet il y a 2 mois est hospitalisé.", True),
+        ("Une adhérente dont le contrat a pris effet il y a 14 mois donne naissance.", True),
+        ("Un adhérent inscrit depuis 18 mois veut résilier.", True),
+        ("Je viens d'adhérer, mes lunettes sont-elles remboursées ?", True),
+        ("Quel est le délai de carence pour l'optique ?", True),
+        ("Un enfant de 10 ans a déjà eu un équipement optique il y a 13 mois.", False),
+        ("Quel est le plafond annuel des prothèses dentaires ?", False),
+        (
+            "Les lentilles non remboursées par la Sécurité sociale sont-elles prises en charge ?",
+            False,
+        ),
+    ],
+)
+def test_find_seniority_cue(question, has_cue):
+    assert (find_seniority_cue(question) is not None) is has_cue
