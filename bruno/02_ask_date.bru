@@ -1,0 +1,37 @@
+meta {
+  name: Ask — question datée (avenant)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/ask
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "question": "Combien la mutuelle rembourse-t-elle par séance d'ostéopathie en octobre 2026 ?",
+    "history": []
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Pose une question à l'assistant.
+
+  **Corps**
+  - `question` (texte, 3 à 2000 caractères)
+  - `history` : questions précédentes de la conversation, de la plus ancienne à la plus récente
+
+  **Réponse**
+  - `reponse` : texte en français
+  - `sources` : liste au format `CG art. 4.4`, `Avenant art. 1`
+  - `statut` : `RÉPONDU` ou `NON COUVERT PAR LES DOCUMENTS`
+  - `date_soins`, `regime` : date de soins détectée et texte appliqué
+  - `retrieved`, `guardrail_flags`, `raisonnement` : traces pour le contrôle et l'évaluation
+}

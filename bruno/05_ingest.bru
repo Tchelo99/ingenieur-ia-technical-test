@@ -1,0 +1,19 @@
+meta {
+  name: Ingest
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/ingest?recreate=false
+  body: none
+  auth: none
+}
+
+params:query {
+  recreate: false
+}
+
+docs {
+  Indexe le corpus dans Qdrant (idempotent). `recreate=true` supprime et reconstruit la collection.
+}

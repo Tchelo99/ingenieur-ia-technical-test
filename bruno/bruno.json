@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Atlas Assistant API",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

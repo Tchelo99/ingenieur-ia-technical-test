@@ -1,0 +1,27 @@
+meta {
+  name: Ask — hors documents
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/ask
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "question": "Le contrat couvre-t-il les frais de vétérinaire pour mon chien ?",
+    "history": []
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.statut: eq NON COUVERT PAR LES DOCUMENTS
+}
+
+docs {
+  Question hors périmètre des documents : le statut attendu est `NON COUVERT PAR LES DOCUMENTS`.
+}

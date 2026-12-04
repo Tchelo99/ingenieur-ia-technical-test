@@ -1,0 +1,27 @@
+meta {
+  name: Ask — question de suivi
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/ask
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "question": "Et pour des soins réalisés en février 2026 ?",
+    "history": ["Combien la mutuelle rembourse-t-elle par séance d'ostéopathie en octobre 2026 ?"]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Question qui dépend de la précédente : l'assistant la reformule en question autonome
+  (`question_reformulee`) avant la recherche.
+}
