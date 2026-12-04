@@ -15,7 +15,10 @@ class Settings(BaseSettings):
     deepseek_base_url: str = "https://api.deepseek.com"
     llm_model: str = "deepseek-flash"  # DeepSeek-V4.1-Flash
     judge_model: str = "deepseek-v4-pro"  # DeepSeek-V4-Pro
-    llm_timeout_s: float = 60.0
+    llm_timeout_s: float = 90.0
+    # DeepSeek reasoning effort: low | high | max (empty = provider default)
+    llm_reasoning_effort: str = "high"
+    condense_reasoning_effort: str = "low"
 
     # OpenRouter: embeddings
     openrouter_api_key: SecretStr = SecretStr("")
@@ -28,7 +31,7 @@ class Settings(BaseSettings):
     qdrant_collection: str = "atlas_contrat"
 
     # Retrieval
-    top_k: int = 6
+    top_k: int = 8
 
     # API / UI
     api_url: str = "http://localhost:8000"

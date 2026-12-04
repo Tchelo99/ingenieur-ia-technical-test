@@ -2,7 +2,7 @@ name: atlas-assistant
 
 services:
   qdrant:
-    image: qdrant/qdrant:v1.15.0
+    image: qdrant/qdrant:v1.20.0
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${QDRANT_HOST_PORT:-6333}:6333"
     volumes:

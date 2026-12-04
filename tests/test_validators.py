@@ -1,0 +1,113 @@
+from pathlib import Path
+
+import pytest
+
+from atlas_assistant.guardrails.validators import (
+    normalise_source,
+    normalise_statut,
+    stated_results,
+    validate,
+)
+from atlas_assistant.ingestion.parser import parse_corpus
+from atlas_assistant.schemas import Answer, Statut
+
+CORPUS = Path(__file__).resolve().parents[1] / "data" / "corpus"
+
+
+@pytest.fixture(scope="module")
+def chunks():
+    return {c.source_label: c for c in parse_corpus(CORPUS)}
+
+
+def _ctx(chunks, *labels):
+    return [chunks[label] for label in labels]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("CG art. 4.4", "CG art. 4.4"),
+        ("CG article 4.4", "CG art. 4.4"),
+        ("cg art.7.4", "CG art. 7.4"),
+        ("Avenant art. 1", "Avenant art. 1"),
+        ("avenant article 2", "Avenant art. 2"),
+        ("Article 4.4", None),
+    ],
+)
+def test_normalise_source(raw, expected):
+    assert normalise_source(raw) == expected
+
+
+def test_normalise_statut():
+    assert normalise_statut("RÉPONDU") == Statut.REPONDU
+    assert normalise_statut("REPONDU") == Statut.REPONDU
+    assert normalise_statut("non couvert par les documents") == Statut.NON_COUVERT
+    assert normalise_statut("PEUT-ÊTRE") is None
+
+
+def test_unknown_source_dropped_then_refusal(chunks):
+    answer = Answer(reponse="Oui, 40 € par jour.", sources=["CG art. 99"], statut=Statut.REPONDU)
+    result, flags = validate(answer, _ctx(chunks, "CG art. 4.4"), "chambre ?")
+    assert result.statut == Statut.NON_COUVERT
+    assert "repondu_sans_source" in flags
+
+
+def test_grounded_amount_passes(chunks):
+    answer = Answer(
+        reponse="55 € par jour pour des soins à compter du 1er juillet 2026.",
+        sources=["CG art. 4.4", "Avenant art. 1"],
+        statut=Statut.REPONDU,
+    )
+    result, flags = validate(answer, _ctx(chunks, "CG art. 4.4", "Avenant art. 1"), "septembre")
+    assert result.statut == Statut.REPONDU and flags == []
+
+
+def test_invented_amount_is_downgraded(chunks):
+    answer = Answer(
+        reponse="La chambre est remboursée 80 € par jour.",
+        sources=["CG art. 4.4"],
+        statut=Statut.REPONDU,
+    )
+    result, flags = validate(answer, _ctx(chunks, "CG art. 4.4"), "Combien pour la chambre ?")
+    assert result.statut == Statut.NON_COUVERT
+    assert "reponse_retrogradee" in flags
+
+
+def test_stated_calculation_is_accepted(chunks):
+    answer = Answer(
+        reponse="15 jours sont pris en charge : 15 × 55 € = 825 €.",
+        sources=["CG art. 4.4", "Avenant art. 1"],
+        statut=Statut.REPONDU,
+    )
+    result, flags = validate(answer, _ctx(chunks, "CG art. 4.4", "Avenant art. 1"), "25 jours")
+    assert result.statut == Statut.REPONDU, flags
+
+
+def test_small_integer_count_in_stated_calculation(chunks):
+    answer = Answer(
+        reponse="Elle reçoit 2 × 200 € = 400 € pour ses jumeaux.",
+        sources=["CG art. 8"],
+        statut=Statut.REPONDU,
+    )
+    result, _ = validate(answer, _ctx(chunks, "CG art. 8"), "jumeaux")
+    assert result.statut == Statut.REPONDU
+
+
+def test_wrong_stated_calculation_is_not_grounding(chunks):
+    answer = Answer(
+        reponse="Elle reçoit 2 × 200 € = 500 €.", sources=["CG art. 8"], statut=Statut.REPONDU
+    )
+    result, flags = validate(answer, _ctx(chunks, "CG art. 8"), "jumeaux")
+    assert result.statut == Statut.NON_COUVERT
+
+
+def test_chained_calculation():
+    assert 300.0 in stated_results("6 séances × 50 € = 300 €", {50.0})
+
+
+def test_refusal_is_not_amount_checked(chunks):
+    answer = Answer(
+        reponse="Aucun montant de 999 € n'est prévu.", sources=[], statut=Statut.NON_COUVERT
+    )
+    result, flags = validate(answer, _ctx(chunks, "CG art. 10.1"), "cotisation ?")
+    assert result.statut == Statut.NON_COUVERT and flags == []

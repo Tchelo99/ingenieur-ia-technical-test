@@ -40,6 +40,10 @@ class Chunk(BaseModel):
     effective_to: date | None = None
     amends: list[str] = Field(default_factory=list)
     amended_by: list[str] = Field(default_factory=list)
+    transversal: bool = Field(
+        default=False,
+        description="Cross-cutting rule (waiting periods, exclusions) added to every context.",
+    )
 
     @property
     def source_label(self) -> str:
@@ -72,6 +76,7 @@ class AskResponse(Answer):
 
     question_reformulee: str | None = None
     date_soins: date | None = None
+    dates_detectees: list[date] = Field(default_factory=list)
     regime: str = Field(
         description="Text in force that was applied, e.g. 'CG v2026-01 + Avenant 1'."
     )
