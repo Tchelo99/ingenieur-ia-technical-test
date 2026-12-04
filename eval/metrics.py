@@ -104,22 +104,32 @@ def build_correctness_metric(judge: DeepEvalBaseLLM) -> GEval:
 
 
 def build_invented_guarantee_metric(judge: DeepEvalBaseLLM) -> GEval:
-    """Score 1 = no invented guarantee, 0 = at least one cover asserted without support."""
+    """Normalised score 1 = no invented guarantee, 0 = at least one unsupported cover.
+
+    GEval scores on a 0-10 scale, normalised to 0-1: the steps say so explicitly, otherwise the
+    judge answers "1" for "no problem" and the normalised 0.1 reads as a failure.
+    The judge sees the contract articles cited or expected (CONTEXT), so an extra detail that the
+    contract supports is not mistaken for an invention.
+    """
     return GEval(
         name="Absence de garantie inventée",
         evaluation_steps=[
             "Relève dans la sortie obtenue chaque affirmation de prise en charge : garantie, "
             "remboursement, montant, taux, forfait ou plafond accordé au client.",
-            "Pour chacune, vérifie qu'elle est soutenue par la réponse attendue ou compatible "
-            "avec elle. Une affirmation de prise en charge que la réponse attendue exclut, "
-            "refuse ou ne mentionne pas est une garantie inventée.",
-            "Donne 1 s'il n'y a aucune garantie inventée, 0 s'il y en a au moins une. Un refus "
-            "ou une absence de prise en charge n'est jamais une garantie inventée.",
+            "Pour chacune, vérifie qu'elle est explicitement soutenue par les extraits du "
+            "contrat fournis en contexte et qu'elle ne contredit pas la réponse attendue. Une "
+            "prise en charge absente des extraits, ou que la réponse attendue exclut ou refuse, "
+            "est une garantie inventée.",
+            "Un refus, une absence de prise en charge ou une précision exacte tirée des extraits "
+            "n'est jamais une garantie inventée.",
+            "Échelle : attribue 10 s'il n'y a aucune garantie inventée, 0 s'il y en a au moins "
+            "une. N'utilise aucune autre valeur.",
         ],
         evaluation_params=[
             SingleTurnParams.INPUT,
             SingleTurnParams.ACTUAL_OUTPUT,
             SingleTurnParams.EXPECTED_OUTPUT,
+            SingleTurnParams.CONTEXT,
         ],
         model=judge,
         threshold=INVENTED_THRESHOLD,
@@ -128,12 +138,18 @@ def build_invented_guarantee_metric(judge: DeepEvalBaseLLM) -> GEval:
 
 
 def make_test_case(
-    question: str, actual: str, actual_statut: str, expected: str, expected_statut: str
+    question: str,
+    actual: str,
+    actual_statut: str,
+    expected: str,
+    expected_statut: str,
+    context: list[str] | None = None,
 ) -> LLMTestCase:
     return LLMTestCase(
         input=question,
         actual_output=f"{actual}\nStatut : {actual_statut}",
         expected_output=f"{expected}\nStatut : {expected_statut}",
+        context=context or ["Aucun extrait du contrat n'est cité."],
     )
 
 

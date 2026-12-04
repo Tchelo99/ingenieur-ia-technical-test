@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 
 from atlas_assistant.config import get_settings
 from atlas_assistant.guardrails.validators import normalise_statut
+from atlas_assistant.ingestion.parser import parse_corpus
 from atlas_assistant.schemas import SOURCE_SEPARATOR, Statut
 from eval import metrics as m
 
@@ -70,6 +71,7 @@ def main() -> None:
     if missing:
         sys.exit(f"Missing expected answers or results for ids: {missing}")
 
+    articles = {c.source_label: c for c in parse_corpus(s.corpus_dir)}
     judge = m.DeepSeekJudge()
     correctness = m.build_correctness_metric(judge)
     invented_metric = m.build_invented_guarantee_metric(judge)
@@ -82,8 +84,13 @@ def main() -> None:
         exp_sources = m.normalise_sources(exp["sources_attendues"])
         act_sources = m.normalise_sources(res["sources"])
 
+        context = [
+            f"[{label}] {articles[label].text}"
+            for label in sorted(exp_sources | act_sources)
+            if label in articles
+        ]
         test_case = m.make_test_case(
-            q, res["reponse"], act_statut.value, exp["reponse_attendue"], exp_statut.value
+            q, res["reponse"], act_statut.value, exp["reponse_attendue"], exp_statut.value, context
         )
         c_score, c_reason = _measure(correctness, test_case)
         i_score, i_reason = _measure(invented_metric, test_case)
