@@ -81,12 +81,26 @@ tests/       tests unitaires
 
 ## Résultats
 
-*À compléter* : taux de réponses exactes, de sources exactes, de refus justes, garanties inventées.
-Analyse des erreurs : `results/analyse_erreurs.md`.
+| Indicateur | Valeur |
+|---|---|
+| Réponses exactes (juge GEval + statut + faits clés) | 20 / 20 |
+| Garanties inventées | 0 |
+| Refus justes / faux refus | 2 / 2 · 0 / 18 |
+| Sources exactes · rappel · précision | 78 % · 100 % · 89 % |
+| Rappel de la recherche | 100 % |
+
+Fichiers : `results/resultats.csv` (livrable), `results/eval_details.csv`, `results/eval_summary.csv`.
+Analyse des erreurs et des corrections successives : [`results/analyse_erreurs.md`](results/analyse_erreurs.md).
 
 ## Limites connues
 
-*À compléter.*
+- 20 questions rédigées en même temps que l'assistant : 20 / 20 ne prouve pas la généralisation.
+- Le juge (`deepseek-v4-pro`) et le générateur (`deepseek-flash`) sont de la même famille : biais d'auto-préférence possible, compensé par les métriques déterministes et la relecture des verdicts.
+- Sources parfois plus nombreuses que nécessaire (règles de carence citées par prudence).
+- Un mois sans année (« en septembre ») n'est pas interprété : les deux régimes sont donnés.
+- ~4 s par réponse en raisonnement élevé : trop lent pour le copilote temps réel (voir la note d'architecture).
+- Prototype sur données fictives : appeler une API externe (DeepSeek, OpenRouter) ne serait pas acceptable avec de vraies données de santé.
+- Sur Linux, le dossier `results/` doit appartenir à l'uid 1000 (utilisateur des conteneurs) : `sudo chown -R 1000:1000 results`.
 
 ## Outils d'IA utilisés
 
