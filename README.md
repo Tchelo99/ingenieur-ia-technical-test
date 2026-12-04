@@ -45,10 +45,26 @@ La collection Bruno (`bruno/`) documente l'API : ouvrir le dossier dans Bruno, c
 
 ## Architecture
 
-*À compléter.* Ingestion (article / sous-article + métadonnées de version) → Qdrant →
-extension aux articles modifiés par l'avenant → sélection du texte en vigueur à la date des soins
-(code déterministe) → génération JSON (DeepSeek) → garde-fous (sources existantes, montants présents
-dans les articles cités) → réponse.
+```
+question ─► reformulation (si question de suivi, ex. « Et pour… ») ─► extraction des dates de soins (code)
+        ─► recherche vectorielle Qdrant (top 8)
+        ─► + articles liés par l'avenant (CG 4.4 ⇄ Avenant 1, CG 5.2 ⇄ Avenant 2)
+        ─► + règles transversales toujours ajoutées (CG art. 3 carences, CG art. 9 exclusions)
+        ─► choix du texte en vigueur à la date des soins (code déterministe)
+        ─► génération JSON DeepSeek (deepseek-flash)
+        ─► garde-fous déterministes ─► réponse + sources + statut
+```
+
+| Choix | Pourquoi |
+|---|---|
+| Base vectorielle même pour 13 articles | Le dispositif doit tenir sur une vraie base contractuelle (centaines de produits, versions, avenants). La recherche est la brique qui casse à l'échelle : elle est construite et mesurée dès maintenant. |
+| Découpage par sous-article (4.4, 5.2…) | Une citation = une unité de recherche : la source citée est exactement le texte lu. |
+| Dates gérées en code, pas par le LLM | Sélectionner la bonne version est une règle, pas une interprétation : elle doit être testable et ne jamais varier. Sans date, les deux régimes sont donnés. Soins antérieurs au 01/01/2026 : refus (version non fournie). |
+| Garde-fous après génération | Sources inexistantes retirées ; tout montant en € ou % doit venir d'un article cité ou d'un calcul écrit et revérifié ; sinon la réponse est rétrogradée en « NON COUVERT ». Une garantie inventée coûte plus cher qu'un refus. |
+| Échec = refus | Erreur réseau, JSON invalide, statut inconnu : la réponse devient « NON COUVERT PAR LES DOCUMENTS ». |
+
+Le lot des 20 questions (`make batch`) passe la question précédente comme historique pour les seules
+questions qui commencent par « Et … » (Q2), comme le ferait la conversation dans l'interface.
 
 ## Structure du dépôt
 
@@ -77,3 +93,4 @@ Analyse des erreurs : `results/analyse_erreurs.md`.
 | Outil | Usage | Vérification humaine |
 |---|---|---|
 | Claude Code (Anthropic) | Lecture du sujet et des documents, rédaction de `CLAUDE.md`, échafaudage du dépôt (structure, Docker, Makefile, squelettes de modules) | Choix de la stack et de l'architecture faits par le candidat ; relecture de chaque fichier |
+| Claude Code (Anthropic) | Implémentation du parseur, de l'indexation, de la recherche, de la gestion des dates, des prompts, du client LLM et des garde-fous ; 43 tests unitaires ; vérification des identifiants de modèles via l'API DeepSeek | Lecture des 20 réponses produites ; deux défauts trouvés et corrigés (calculs écrits dans le raisonnement, citations d'avenant hors sujet) |

@@ -153,7 +153,6 @@ recall as a separate metric.
 ├── scripts/
 │   └── build_pdf.py               # markdown -> PDF (markdown + xhtml2pdf)
 ├── eval/
-│   ├── run_batch.py               # 20 questions -> results/resultats.csv
 │   ├── run_eval.py                # DeepEval + deterministic metrics -> results/eval_*.csv
 │   └── metrics.py                 # GEval definitions, source / refusal scoring
 ├── results/
@@ -178,6 +177,7 @@ recall as a separate metric.
 - Prefix each chunk text with its context before embedding: `[CG art. 4.4 — Hospitalisation] …`.
 - Payload per chunk: `doc` (`CG` | `Avenant`), `article` (`4.4`), `source_label` (`CG art. 4.4`), `title`, `text`, `version`, `effective_from`, `effective_to` (null if open), `amends` (list, e.g. `["CG art. 4.4"]` for Avenant art. 1), `amended_by`.
 - Avenant art. 3 ("other provisions unchanged") is indexed but carries no amounts.
+- CG art. 3 (waiting periods) and art. 9 (exclusions) are `transversal`: always added to the context, because they condition every guarantee but a question rarely uses their words.
 - Indexing is idempotent (deterministic point IDs from `source_label` + version).
 
 ### Date handling (deterministic code, not the LLM)
@@ -195,11 +195,12 @@ recall as a separate metric.
 
 ### Guardrails (post-generation, deterministic)
 - Every cited source must exist among the retrieved chunks. Unknown citations are removed. If none remain, downgrade to refusal.
-- Every amount / percentage / duration in `reponse` (e.g. `55 €`, `150 % BR`, `3 mois`) must appear in a cited chunk, or be derivable by the arithmetic the answer states (e.g. 15 × 55 = 825). An ungrounded figure triggers a downgrade or a flag.
+- Every amount (€) / rate (%) in a RÉPONDU answer must appear in a cited chunk or the question, or be the result of a calculation written in the answer or the reasoning (`15 × 55 € = 825 €`) that is re-computed and built on grounded operands (small integer counts allowed). No implicit derivation: even one free operation lets invented amounts through (80 € = 40 € + 40 €). Ungrounded € / % -> downgrade to refusal; ungrounded durations -> flag only.
+- An Avenant citation is kept only if the answer also cites the CG article it amends or uses an amount the amendment introduces (e.g. 55 €). Otherwise it is dropped (`avenant_non_pertinent` flag).
 - `statut = RÉPONDU` with empty `sources` is impossible. Force a refusal.
 
 ### Conversation
-Q2 ("Et pour…") depends on Q1. The UI keeps a short history and rewrites follow-up questions into standalone ones before retrieval. The batch run (`run_batch.py`) passes the previous question as context for that case only, and the README says so.
+Q2 ("Et pour…") depends on Q1. The UI keeps a short history and rewrites follow-up questions into standalone ones before retrieval. The batch run (`cli.py batch`, `make batch`) passes the previous question as context for that case only, and the README says so.
 
 ---
 
