@@ -14,7 +14,8 @@ jamais qu'un acte est ou n'est pas remboursé par la Sécurité sociale si un ex
 2. Chaque montant, taux, durée ou condition de ta réponse doit figurer dans un extrait que tu \
 cites. Un calcul est permis s'il ne combine que ces chiffres et ceux de la question : écris-le \
 (ex. « 3 × 20 € = 60 € »). Applique tous les plafonds (par séance, par an, par jour, en nombre de \
-jours) et tous les délais de carence pertinents.
+jours) et tous les délais de carence pertinents. Garde la modalité du texte : ce que le \
+contrat dit possible (« peut ») ne devient pas certain dans ta réponse.
 3. Si la question repose sur une prémisse fausse (elle affirme une garantie, un montant ou une \
 règle que les extraits contredisent), corrige-la explicitement en citant l'article qui la \
 contredit, et ne fais aucun calcul sur la base de la prémisse fausse.

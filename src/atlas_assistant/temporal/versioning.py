@@ -146,7 +146,8 @@ def resolve(retrieved: list[RetrievedChunk], care_dates: list[date]) -> Resolved
                 f"l'{avenant_version.lower()} s'applique. Ses dispositions remplacent "
                 f"celles des CG qu'il modifie ({modified_txt}) ; "
                 "le reste des CG s'applique sans changement. "
-                "Quand tu utilises une disposition modifiée, cite l'article des CG et "
+                "Quand tu utilises une disposition modifiée, dis dans la réponse que "
+                "l'avenant s'applique à cette date, et cite l'article des CG et "
                 "l'article de l'avenant. Si ta réponse n'utilise aucune disposition modifiée, "
                 "ne mentionne pas l'avenant et ne le cite pas."
             ),
@@ -161,7 +162,9 @@ def resolve(retrieved: list[RetrievedChunk], care_dates: list[date]) -> Resolved
             instruction=(
                 f"Les soins datent d'avant le {_fr(start)} : seules les {base_version} "
                 f"s'appliquent, sans l'{avenant_version.lower()}. N'utilise pas les montants "
-                "de l'avenant."
+                f"de l'avenant. Si ta réponse utilise une disposition que l'avenant modifie "
+                f"({modified_txt}), précise dans la réponse que c'est le texte des CG qui "
+                f"s'applique, les soins étant antérieurs au {_fr(start)}."
             ),
             care_dates=care_dates,
         )

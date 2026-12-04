@@ -29,6 +29,13 @@ make up         # construit et démarre Qdrant + API + interface, indexe le corp
 | API (OpenAPI) | http://localhost:8000/docs |
 | Qdrant | http://localhost:6333/dashboard |
 
+### Aperçu de l'interface
+
+Chaque réponse affiche le statut, les sources citées et le texte appliqué selon la date des soins.
+Une question de suivi (« Et en octobre 2026 ? ») est reformulée en question autonome avant la recherche.
+
+![Interface Chainlit : réponse datée avant l'avenant, question de suivi après l'avenant, refus hors contrat](docs/img/ui_chainlit.jpg)
+
 ## Commandes
 
 | Commande | Effet |

@@ -9,6 +9,11 @@
   enfants" are accepted as operands). Otherwise the answer is downgraded to a refusal. Implicit
   derivations are deliberately NOT accepted: even one free operation lets invented amounts through
   (80 € = 40 € + 40 €), so the prompt requires every calculation to be written out.
+- Source repair: when ungrounded amounts all appear in excerpts that were sent to the model (so
+  in force at the date of care) but not cited, and ONE excerpt choice explains them without
+  ambiguity, that citation is added (flag ``source_ajoutee``) instead of refusing: the figure is
+  contractual, only its citation was missing. Any ambiguity (several excerpts hold the same
+  figure) still fails closed.
 - Ungrounded durations (jours, mois, ans) and wrong stated calculations are flagged only.
 Each check appends a flag to ``guardrail_flags`` so the bench and the UI can show it.
 """
@@ -79,6 +84,17 @@ def amounts_in(text: str) -> set[float]:
         for n, unit in QUANTITY_RE.findall(text)
         if unit in {"€", "%"} or unit.lower().startswith("euro")
     }
+
+
+def priced_in(text: str) -> set[tuple[float, str]]:
+    """(value, unit) pairs for amounts in € and rates in %, unit kept to tell 100 € from 100 %."""
+    found: set[tuple[float, str]] = set()
+    for raw, unit in QUANTITY_RE.findall(text):
+        if unit == "%":
+            found.add((_to_float(raw), "%"))
+        elif unit == "€" or unit.lower().startswith("euro"):
+            found.add((_to_float(raw), "€"))
+    return found
 
 
 def numbers_in(text: str) -> set[float]:
@@ -169,8 +185,32 @@ def check_sources(answer: Answer, context: list[Chunk]) -> tuple[Answer, list[st
     return answer, flags
 
 
+def repair_sources(
+    missing: set[tuple[float, str]], answer: Answer, context: list[Chunk]
+) -> list[str] | None:
+    """Uncited excerpts that hold every missing amount, picked greedily (most amounts first).
+    None when an amount is in no excerpt or when two excerpts tie (ambiguous: fail closed)."""
+    cited = set(answer.sources)
+    candidates = {c.source_label: priced_in(c.text) for c in context if c.source_label not in cited}
+    remaining = set(missing)
+    added: list[str] = []
+    while remaining:
+        cover = {label: len(remaining & q) for label, q in candidates.items() if label not in added}
+        best = max(cover.values(), default=0)
+        winners = [label for label, n in cover.items() if n == best]
+        if best == 0 or len(winners) != 1:
+            return None
+        added.append(winners[0])
+        remaining -= candidates[winners[0]]
+    return added
+
+
 def check_amounts(
-    answer: Answer, context: list[Chunk], question: str, raisonnement: str | None = None
+    answer: Answer,
+    context: list[Chunk],
+    question: str,
+    raisonnement: str | None = None,
+    allow_repair: bool = True,
 ) -> tuple[Answer, list[str]]:
     if answer.statut != Statut.REPONDU:
         return answer, []
@@ -184,15 +224,23 @@ def check_amounts(
     allowed = pool | stated_results(f"{raisonnement or ''}\n{answer.reponse}", pool)
 
     flags: list[str] = []
-    downgrade = False
+    missing: set[tuple[float, str]] = set()
     for raw_number, unit in QUANTITY_RE.findall(answer.reponse):
         if _in(_to_float(raw_number), allowed):
             continue
         flags.append(f"chiffre_non_justifie:{raw_number} {unit}")
-        if unit in {"€", "%"} or unit.lower().startswith("euro"):
-            downgrade = True
+        missing |= priced_in(f"{raw_number} {unit}")
 
-    if downgrade:
+    if missing and allow_repair:
+        added = repair_sources(missing, answer, context)
+        if added:
+            repaired = answer.model_copy(update={"sources": [*answer.sources, *added]})
+            repaired, recheck = check_amounts(
+                repaired, context, question, raisonnement, allow_repair=False
+            )
+            return repaired, [f"source_ajoutee:{label}" for label in added] + recheck
+
+    if missing:
         flags.append("reponse_retrogradee")
         answer = Answer(
             reponse=REFUSAL_UNGROUNDED, sources=answer.sources, statut=Statut.NON_COUVERT

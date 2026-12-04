@@ -143,3 +143,27 @@ def test_amendment_kept_when_its_new_amount_is_used(chunks):
     )
     result, _ = validate(answer, _ctx(chunks, "CG art. 4.4", "Avenant art. 1"), "septembre 2026")
     assert result.sources == ["Avenant art. 1"]
+
+
+def test_uncited_contract_amount_gets_its_source_added(chunks):
+    answer = Answer(
+        reponse=(
+            "Non, les implants sont exclus. Le taux de 250 % BR concerne les prothèses hors "
+            "« 100 % santé », dans la limite de 1 200 € par an."
+        ),
+        sources=["CG art. 7.4", "CG art. 9"],
+        statut=Statut.REPONDU,
+    )
+    ctx = _ctx(chunks, "CG art. 7.1", "CG art. 7.2", "CG art. 7.4", "CG art. 9")
+    result, flags = validate(answer, ctx, "Implant à 250 % BR, combien pour 2 000 € ?")
+    assert result.statut == Statut.REPONDU
+    assert result.sources == ["CG art. 7.4", "CG art. 9", "CG art. 7.2"]
+    assert "source_ajoutee:CG art. 7.2" in flags
+
+
+def test_ambiguous_repair_still_fails_closed(chunks):
+    answer = Answer(reponse="Remboursé à 100 %.", sources=["CG art. 9"], statut=Statut.REPONDU)
+    ctx = _ctx(chunks, "CG art. 4.1", "CG art. 7.1", "CG art. 9")
+    result, flags = validate(answer, ctx, "Remboursement ?")
+    assert result.statut == Statut.NON_COUVERT
+    assert "reponse_retrogradee" in flags
